@@ -153,33 +153,6 @@
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
-            <plugin>
-                <groupId>org.openapitools</groupId>
-                <artifactId>openapi-generator-maven-plugin</artifactId>
-                <version>7.27.0</version>
-                <executions>
-                    <execution>
-                        <id>Generate JAX-RS server-api-stubs</id>
-                        <goals>
-                            <goal>generate</goal>
-                        </goals>
-                        <configuration>
-                            <inputSpec>${project.baseUri}/src/main/resources/META-INF/openapi.yaml</inputSpec>
-                            <generatorName>jaxrs-spec</generatorName>
-                            <apiPackage>fr.stefangeorgesco.smartbar.backoffice.api</apiPackage>
-                            <modelPackage>fr.stefangeorgesco.smartbar.backoffice.api.model</modelPackage>
-                            <configOptions>
-                                <sourceFolder>src/main/java</sourceFolder>
-                                <useJakartaEe>true</useJakartaEe>
-                                <useSwaggerAnnotations>false</useSwaggerAnnotations>
-                                <openApiNullable>false</openApiNullable>
-                                <interfaceOnly>true</interfaceOnly>
-                                <returnResponse>true</returnResponse>
-                            </configOptions>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
         </plugins>
     </build>
 

@@ -116,11 +116,12 @@ class ArticlesResourceTest {
     @Test
     void articlesGet() {
         JsonPath jsonPath = given()
+                .accept("application/hal+json")
                 .when().get("/articles")
                 .then()
                 .statusCode(200)
                 .extract().jsonPath();
-        assertTrue(jsonPath.getList("id", String.class).contains(articleId));
+        assertTrue(jsonPath.getList("_embedded.articles.id", String.class).contains(articleId));
     }
 
     @Test
@@ -154,11 +155,12 @@ class ArticlesResourceTest {
                 .extract().jsonPath().getString("id");
         try {
             JsonPath jsonPath = given()
-                    .when().get("/articles/category/" + categoryId)
+                    .accept("application/hal+json")
+                    .when().get("/articles?namedQuery=Article.byCategory&id=" + categoryId)
                     .then()
                     .statusCode(200)
                     .extract().jsonPath();
-            assertEquals(List.of("Merlot", "Chardonnay"), jsonPath.getList("name"));
+            assertEquals(List.of("Merlot", "Chardonnay"), jsonPath.getList("_embedded.articles.name"));
         } finally {
             deleteArticle(secondArticleId);
         }
