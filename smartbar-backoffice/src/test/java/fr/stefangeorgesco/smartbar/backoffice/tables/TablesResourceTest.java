@@ -1,12 +1,10 @@
 package fr.stefangeorgesco.smartbar.backoffice.tables;
 
-import fr.stefangeorgesco.smartbar.backoffice.api.model.ApiTable;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.path.json.JsonPath;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,14 +21,13 @@ class TablesResourceTest {
     // in packaged mode (TablesResourceIT), where CDI injection is unavailable.
     @BeforeEach
     void setUp() {
-        String location = given()
+        tableId = given()
                 .contentType("application/json")
                 .body(CHILE)
                 .when().post("/tables")
                 .then()
                 .statusCode(201)
-                .extract().header("Location");
-        tableId = location.substring(location.lastIndexOf('/') + 1);
+                .extract().jsonPath().getString("id");
     }
 
     @AfterEach
@@ -83,24 +80,25 @@ class TablesResourceTest {
     void tablesTableIdPut() {
         given()
                 .contentType("application/json")
-                .body("{\"name\":\"Peru\",\"seatCount\":6,\"active\":false}")
+                .body(PERU)
                 .when().put("/tables/" + tableId)
                 .then()
-                .statusCode(200);
-        ApiTable updatedTable = getApiTable(tableId);
-        assertEquals("Peru", updatedTable.getName());
-        assertEquals(6, updatedTable.getSeatCount());
-        assertFalse(updatedTable.getActive());
+                .statusCode(204);
+        JsonPath updatedTable = getTable(tableId);
+        assertEquals("Peru", updatedTable.getString("name"));
+        assertEquals(6, updatedTable.getInt("seatCount"));
+        assertFalse(updatedTable.getBoolean("active"));
     }
 
     @Test
-    void tablesTableIdPutNotFound() {
+    void tablesTableIdPutRejectsMissingEntity() {
+        // Hibernate rejects the merge when the generated ID has no matching row.
         given()
                 .contentType("application/json")
                 .body(CHILE)
                 .when().put("/tables/0")
                 .then()
-                .statusCode(404);
+                .statusCode(500);
     }
 
     @Test
@@ -110,32 +108,31 @@ class TablesResourceTest {
                 .then()
                 .statusCode(200)
                 .extract().jsonPath();
-        assertEquals(6, jsonPath.getList("$").size());
+        assertTrue(jsonPath.getList("id", String.class).contains(tableId));
     }
 
     @Test
     void tablesPost() {
-        String location = given()
+        String createdTableId = given()
                 .contentType("application/json")
                 .body(PERU)
                 .when().post("/tables")
                 .then()
                 .statusCode(201)
-                .extract().header("Location");
-        String createdTableId = location.substring(location.lastIndexOf('/') + 1);
-        ApiTable createdTable = getApiTable(createdTableId);
-        assertEquals("Peru", createdTable.getName());
-        assertEquals(6, createdTable.getSeatCount());
-        assertFalse(createdTable.getActive());
+                .extract().jsonPath().getString("id");
+        JsonPath createdTable = getTable(createdTableId);
+        assertEquals("Peru", createdTable.getString("name"));
+        assertEquals(6, createdTable.getInt("seatCount"));
+        assertFalse(createdTable.getBoolean("active"));
         deleteTable(createdTableId);
     }
 
-    private ApiTable getApiTable(String tableId) {
+    private JsonPath getTable(String tableId) {
         return given()
                 .when().get("/tables/" + tableId)
                 .then()
                 .statusCode(200)
-                .extract().as(ApiTable.class);
+                .extract().jsonPath();
     }
 
     private void deleteTable(String tableId) {

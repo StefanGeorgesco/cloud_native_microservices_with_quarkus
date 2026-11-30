@@ -10,27 +10,12 @@ import jakarta.validation.constraints.NotNull;
 @Table(uniqueConstraints = {
         @UniqueConstraint(columnNames = "name")
 })
+@SuppressWarnings("unused")
 public class Category extends BaseEntity {
 
     @NotNull
-    private String name;
+    public String name;
 
     @NotNull
-    private String description;
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
+    public String description;
 }

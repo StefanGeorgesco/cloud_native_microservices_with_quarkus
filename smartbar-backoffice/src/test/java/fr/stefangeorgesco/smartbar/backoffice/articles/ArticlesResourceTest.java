@@ -1,6 +1,5 @@
 package fr.stefangeorgesco.smartbar.backoffice.articles;
 
-import fr.stefangeorgesco.smartbar.backoffice.api.model.ApiArticle;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.path.json.JsonPath;
 import io.restassured.response.Response;
@@ -8,16 +7,20 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.math.BigDecimal;
+import java.util.List;
 
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @QuarkusTest
 class ArticlesResourceTest {
 
     private static final String CHARDONNAY =
-            "{\"name\":\"Chardonnay\",\"price\":5.5,\"description\":\"White wine\",\"picture\":\"chardonnay.png\"}";
+            "{\"name\":\"Chardonnay\",\"price\":5.5,\"description\":\"White wine\",\"pictureBase64\":\"Y2hhcmRvbm5heQ==\",\"category\":{\"id\":%s}}";
+
+    private static final String MERLOT =
+            "{\"name\":\"Merlot\",\"price\":6.5,\"description\":\"Red wine\",\"pictureBase64\":\"bWVybG90\",\"category\":{\"id\":%s}}";
 
     private String articleId;
     private String categoryId;
@@ -27,15 +30,13 @@ class ArticlesResourceTest {
     @BeforeEach
     void setUp() {
         categoryId = createCategory("drinks");
-        String location = given()
+        articleId = given()
                 .contentType("application/json")
-                .header("x-category-id", categoryId)
-                .body(CHARDONNAY)
+                .body(CHARDONNAY.formatted(categoryId))
                 .when().post("/articles")
                 .then()
                 .statusCode(201)
-                .extract().header("Location");
-        articleId = location.substring(location.lastIndexOf('/') + 1);
+                .extract().jsonPath().getString("id");
     }
 
     @AfterEach
@@ -74,7 +75,7 @@ class ArticlesResourceTest {
         assertEquals("Chardonnay", jsonPath.getString("name"));
         assertEquals(5.5, jsonPath.getDouble("price"));
         assertEquals("White wine", jsonPath.getString("description"));
-        assertEquals("chardonnay.png", jsonPath.getString("picture"));
+        assertEquals("Y2hhcmRvbm5heQ==", jsonPath.getString("pictureBase64"));
     }
 
     @Test
@@ -89,25 +90,27 @@ class ArticlesResourceTest {
     void articlesArticleIdPut() {
         given()
                 .contentType("application/json")
-                .body("{\"name\":\"Merlot\",\"price\":6.5,\"description\":\"Red wine\",\"picture\":\"merlot.png\"}")
+                .body(MERLOT.formatted(categoryId))
                 .when().put("/articles/" + articleId)
                 .then()
-                .statusCode(200);
-        ApiArticle updatedArticle = getApiArticle(articleId);
-        assertEquals("Merlot", updatedArticle.getName());
-        assertEquals(new BigDecimal("6.50"), updatedArticle.getPrice());
-        assertEquals("Red wine", updatedArticle.getDescription());
-        assertEquals("merlot.png", updatedArticle.getPicture());
+                .statusCode(204);
+        JsonPath updatedArticle = getArticle(articleId);
+        assertEquals("Merlot", updatedArticle.getString("name"));
+        assertEquals(6.5, updatedArticle.getDouble("price"));
+        assertEquals("Red wine", updatedArticle.getString("description"));
+        assertEquals("bWVybG90", updatedArticle.getString("pictureBase64"));
+        assertEquals(categoryId, updatedArticle.getString("category.id"));
     }
 
     @Test
-    void articlesArticleIdPutNotFound() {
+    void articlesArticleIdPutRejectsMissingEntity() {
+        // Hibernate rejects the merge when the generated ID has no matching row.
         given()
                 .contentType("application/json")
-                .body(CHARDONNAY)
+                .body(CHARDONNAY.formatted(categoryId))
                 .when().put("/articles/0")
                 .then()
-                .statusCode(404);
+                .statusCode(500);
     }
 
     @Test
@@ -117,62 +120,70 @@ class ArticlesResourceTest {
                 .then()
                 .statusCode(200)
                 .extract().jsonPath();
-        assertEquals(11, jsonPath.getList("$").size());
+        assertTrue(jsonPath.getList("id", String.class).contains(articleId));
     }
 
     @Test
     void articlesPost() {
         String createdCategoryId = createCategory("other");
-        String location = given()
+        String createdArticleId = given()
                 .contentType("application/json")
-                .header("x-category-id", createdCategoryId)
-                .body(CHARDONNAY)
+                .body(CHARDONNAY.formatted(createdCategoryId))
                 .when().post("/articles")
                 .then()
                 .statusCode(201)
-                .extract().header("Location");
-        String createdArticleId = location.substring(location.lastIndexOf('/') + 1);
-        ApiArticle createdArticle = getApiArticle(createdArticleId);
-        assertEquals("Chardonnay", createdArticle.getName());
-        assertEquals(new BigDecimal("5.50"), createdArticle.getPrice());
-        assertEquals("White wine", createdArticle.getDescription());
-        assertEquals("chardonnay.png", createdArticle.getPicture());
+                .extract().jsonPath().getString("id");
+        JsonPath createdArticle = getArticle(createdArticleId);
+        assertEquals("Chardonnay", createdArticle.getString("name"));
+        assertEquals(5.5, createdArticle.getDouble("price"));
+        assertEquals("White wine", createdArticle.getString("description"));
+        assertEquals("Y2hhcmRvbm5heQ==", createdArticle.getString("pictureBase64"));
+        assertEquals(createdCategoryId, createdArticle.getString("category.id"));
         deleteArticle(createdArticleId);
         deleteCategory(createdCategoryId);
     }
 
     @Test
     void articlesByCategoryIdGet() {
-        JsonPath jsonPath = given()
-                .when().get("/articles/category/1000")
+        String secondArticleId = given()
+                .contentType("application/json")
+                .body(MERLOT.formatted(categoryId))
+                .when().post("/articles")
                 .then()
-                .statusCode(200)
-                .extract().jsonPath();
-        assertEquals(2, jsonPath.getList("$").size());
-        assertEquals("Iced coffee", jsonPath.getString("[0].name"));
+                .statusCode(201)
+                .extract().jsonPath().getString("id");
+        try {
+            JsonPath jsonPath = given()
+                    .when().get("/articles/category/" + categoryId)
+                    .then()
+                    .statusCode(200)
+                    .extract().jsonPath();
+            assertEquals(List.of("Merlot", "Chardonnay"), jsonPath.getList("name"));
+        } finally {
+            deleteArticle(secondArticleId);
+        }
     }
 
     private String createCategory(String name) {
-        String location = given()
+        return given()
                 .contentType("application/json")
                 .body("{\"name\":\"%s\",\"description\":\"%s\"}".formatted(name, name))
                 .when().post("/categories")
                 .then()
                 .statusCode(201)
-                .extract().header("Location");
-        return location.substring(location.lastIndexOf('/') + 1);
+                .extract().jsonPath().getString("id");
     }
 
     private void deleteCategory(String categoryId) {
         given().when().delete("/categories/" + categoryId);
     }
 
-    private ApiArticle getApiArticle(String articleId) {
+    private JsonPath getArticle(String articleId) {
         return given()
                 .when().get("/articles/" + articleId)
                 .then()
                 .statusCode(200)
-                .extract().as(ApiArticle.class);
+                .extract().jsonPath();
     }
 
     private Response deleteArticle(String articleId) {

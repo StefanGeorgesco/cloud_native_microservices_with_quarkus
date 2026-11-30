@@ -205,7 +205,7 @@ components:
           - name
           - price
           - description
-          - picture
+          - pictureBase64
       properties:
         id:
           type: integer
@@ -216,7 +216,7 @@ components:
           type: number
         description:
           type: string
-        picture:
+        pictureBase64:
           type: string
     apiTable:
       type: object

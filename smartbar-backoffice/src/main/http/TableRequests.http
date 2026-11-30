@@ -14,9 +14,12 @@ Content-Type: application/json
 
 {
   "name": "Paris",
-  "seatCount": 8,
+  "seatCount": 10,
   "active": true
 }
+
+### Count
+GET {{url}}/tables/count
 
 ### Get all
 GET {{url}}/tables

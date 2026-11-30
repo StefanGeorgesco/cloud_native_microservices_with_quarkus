@@ -1,13 +1,15 @@
 ### Create new
 POST {{url}}/articles
 Content-Type: application/json
-x-category-id: 1
 
 {
   "name": "Merlot",
   "price": 12.5,
   "description": "A red wine",
-  "picture": "merlot.png"
+  "pictureBase64": "merlot.png",
+  "category": {
+    "id": 1
+  }
 }
 
 ### Modify
@@ -17,9 +19,15 @@ Content-Type: application/json
 {
   "name": "Merlot",
   "price": 15.5,
-  "description": "A red wine",
-  "picture": "merlot.png"
+  "description": "A good red wine",
+  "pictureBase64": "merlot.png",
+  "category": {
+    "id": 1
+  }
 }
+
+### Count
+GET {{url}}/articles/count
 
 ### Get all
 GET {{url}}/articles

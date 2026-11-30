@@ -16,6 +16,9 @@ Content-Type: application/json
   "description": "A category for all good wines"
 }
 
+### Count
+GET {{url}}/categories/count
+
 ### Get all
 GET {{url}}/categories
 
