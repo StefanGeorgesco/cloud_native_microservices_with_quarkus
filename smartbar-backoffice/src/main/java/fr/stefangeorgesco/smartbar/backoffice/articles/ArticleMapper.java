@@ -1,4 +1,4 @@
-package fr.stefangeorgesco.smartbar.backoffice.aticles;
+package fr.stefangeorgesco.smartbar.backoffice.articles;
 
 import fr.stefangeorgesco.smartbar.backoffice.api.model.ApiArticle;
 import org.mapstruct.Mapper;
