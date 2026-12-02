@@ -2,5 +2,9 @@ quarkus:
   datasource:
     db-kind: postgresql
   hibernate-orm:
+    validation:
+      # The ORM validation listener is incompatible with reactive merge in Quarkus 4.0.1.
+      # noinspection QsYaml
+      mode: ddl
     schema-management:
       strategy: drop-and-create

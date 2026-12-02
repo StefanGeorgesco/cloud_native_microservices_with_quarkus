@@ -7,8 +7,8 @@ quarkus:
   datasource:
     username: bob
     password: bob
-    jdbc:
-      url: jdbc:postgresql://localhost:6000/smartbar-bo-prod
+    reactive:
+      url: vertx-reactive:postgresql://localhost:6000/smartbar-bo-prod
 
 # Optionnel : version de l'image utilisée par Dev Services
 # %test.quarkus.datasource.devservices.image-name=postgres:17

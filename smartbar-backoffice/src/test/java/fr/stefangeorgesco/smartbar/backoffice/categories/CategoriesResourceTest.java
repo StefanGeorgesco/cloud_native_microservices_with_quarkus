@@ -90,14 +90,13 @@ class CategoriesResourceTest {
     }
 
     @Test
-    void categoriesCategoryIdPutRejectsMissingEntity() {
-        // Hibernate rejects the merge when the generated ID has no matching row.
+    void categoriesCategoryIdPutRejectsDuplicateOnInsert() {
         given()
                 .contentType("application/json")
                 .body(DRINKS)
                 .when().put("/categories/0")
                 .then()
-                .statusCode(500);
+                .statusCode(409);
     }
 
     @Test

@@ -91,14 +91,13 @@ class TablesResourceTest {
     }
 
     @Test
-    void tablesTableIdPutRejectsMissingEntity() {
-        // Hibernate rejects the merge when the generated ID has no matching row.
+    void tablesTableIdPutRejectsDuplicateOnInsert() {
         given()
                 .contentType("application/json")
                 .body(CHILE)
                 .when().put("/tables/0")
                 .then()
-                .statusCode(500);
+                .statusCode(409);
     }
 
     @Test

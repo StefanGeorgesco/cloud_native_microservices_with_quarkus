@@ -42,3 +42,7 @@ DELETE {{url}}/articles/51
 ### Get by category
 GET {{url}}/articles?namedQuery=Article.byCategory&id=1000&size=2
 Accept: application/hal+json
+
+### Get by name
+GET {{url}}/articles/name?s=er
+Accept: application/hal+json

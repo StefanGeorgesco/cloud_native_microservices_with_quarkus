@@ -13,6 +13,8 @@ import java.math.BigDecimal;
         @UniqueConstraint(columnNames = {"name", "category_id"})
 })
 @NamedQuery(name = "Article.byCategory", query = "from Article where category.id = :id order by price desc")
+@NamedQuery(name = "Article.nameContaining",
+        query = "from Article where name like concat('%', ?1, '%') order by price desc")
 @SuppressWarnings("unused")
 public class Article extends BaseEntity {
 

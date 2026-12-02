@@ -103,14 +103,24 @@ class ArticlesResourceTest {
     }
 
     @Test
-    void articlesArticleIdPutRejectsMissingEntity() {
-        // Hibernate rejects the merge when the generated ID has no matching row.
+    void articlesArticleIdPutRejectsNegativePrice() {
+        given()
+                .contentType("application/json")
+                .body(MERLOT.formatted(categoryId).replace("6.5", "-6.5"))
+                .when().put("/articles/" + articleId)
+                .then()
+                .statusCode(400);
+        assertEquals(5.5, getArticle(articleId).getDouble("price"));
+    }
+
+    @Test
+    void articlesArticleIdPutRejectsDuplicateOnInsert() {
         given()
                 .contentType("application/json")
                 .body(CHARDONNAY.formatted(categoryId))
                 .when().put("/articles/0")
                 .then()
-                .statusCode(500);
+                .statusCode(409);
     }
 
     @Test
@@ -161,6 +171,28 @@ class ArticlesResourceTest {
                     .statusCode(200)
                     .extract().jsonPath();
             assertEquals(List.of("Merlot", "Chardonnay"), jsonPath.getList("_embedded.articles.name"));
+        } finally {
+            deleteArticle(secondArticleId);
+        }
+    }
+
+    @Test
+    void getByNameContaining() {
+        String secondArticleId = given()
+                .contentType("application/json")
+                .body(MERLOT.formatted(categoryId))
+                .when().post("/articles")
+                .then()
+                .statusCode(201)
+                .extract().jsonPath().getString("id");
+        try {
+            JsonPath jsonPath = given()
+                    .accept("application/hal+json")
+                    .when().get("/articles/name?s=er")
+                    .then()
+                    .statusCode(200)
+                    .extract().jsonPath();
+            assertEquals(List.of("Merlot", "Water"), jsonPath.getList("_embedded.items.name"));
         } finally {
             deleteArticle(secondArticleId);
         }
