@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static fr.stefangeorgesco.smartbar.backoffice.AdminRequests.givenAsAdmin;
+import static fr.stefangeorgesco.smartbar.backoffice.AdminRequests.givenAsUser;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -127,8 +128,7 @@ class CategoriesResourceTest {
 
     @Test
     void categoriesGetRequiresAdminRole() {
-        given()
-                .auth().preemptive().basic("alice", "pw")
+        givenAsUser()
                 .when().get("/categories")
                 .then()
                 .statusCode(403);
