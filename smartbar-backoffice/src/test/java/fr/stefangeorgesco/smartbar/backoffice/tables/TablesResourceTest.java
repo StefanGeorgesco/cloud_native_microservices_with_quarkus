@@ -6,6 +6,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static fr.stefangeorgesco.smartbar.backoffice.AdminRequests.givenAsAdmin;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -21,7 +22,7 @@ class TablesResourceTest {
     // in packaged mode (TablesResourceIT), where CDI injection is unavailable.
     @BeforeEach
     void setUp() {
-        tableId = given()
+        tableId = givenAsAdmin()
                 .contentType("application/json")
                 .body(CHILE)
                 .when().post("/tables")
@@ -37,11 +38,11 @@ class TablesResourceTest {
 
     @Test
     void tablesTableIdDelete() {
-        given()
+        givenAsAdmin()
                 .when().delete("/tables/" + tableId)
                 .then()
                 .statusCode(204);
-        given()
+        givenAsAdmin()
                 .when().get("/tables/" + tableId)
                 .then()
                 .statusCode(404);
@@ -49,7 +50,7 @@ class TablesResourceTest {
 
     @Test
     void tablesTableIdDeleteNotFound() {
-        given()
+        givenAsAdmin()
                 .when().delete("/tables/0")
                 .then()
                 .statusCode(404);
@@ -57,7 +58,7 @@ class TablesResourceTest {
 
     @Test
     void tablesTableIdGet() {
-        JsonPath jsonPath = given()
+        JsonPath jsonPath = givenAsAdmin()
                 .when().get("/tables/" + tableId)
                 .then()
                 .statusCode(200)
@@ -70,7 +71,7 @@ class TablesResourceTest {
 
     @Test
     void tablesTableIdGetNotFound() {
-        given()
+        givenAsAdmin()
                 .when().get("/tables/0")
                 .then()
                 .statusCode(404);
@@ -78,7 +79,7 @@ class TablesResourceTest {
 
     @Test
     void tablesTableIdPut() {
-        given()
+        givenAsAdmin()
                 .contentType("application/json")
                 .body(PERU)
                 .when().put("/tables/" + tableId)
@@ -92,7 +93,7 @@ class TablesResourceTest {
 
     @Test
     void tablesTableIdPutRejectsDuplicateOnInsert() {
-        given()
+        givenAsAdmin()
                 .contentType("application/json")
                 .body(CHILE)
                 .when().put("/tables/0")
@@ -102,7 +103,7 @@ class TablesResourceTest {
 
     @Test
     void tablesGet() {
-        JsonPath jsonPath = given()
+        JsonPath jsonPath = givenAsAdmin()
                 .when().get("/tables")
                 .then()
                 .statusCode(200)
@@ -112,7 +113,7 @@ class TablesResourceTest {
 
     @Test
     void tablesPost() {
-        String createdTableId = given()
+        String createdTableId = givenAsAdmin()
                 .contentType("application/json")
                 .body(PERU)
                 .when().post("/tables")
@@ -126,8 +127,25 @@ class TablesResourceTest {
         deleteTable(createdTableId);
     }
 
+    @Test
+    void tablesGetRequiresAdminRole() {
+        given()
+                .auth().preemptive().basic("alice", "pw")
+                .when().get("/tables")
+                .then()
+                .statusCode(403);
+    }
+
+    @Test
+    void tablesGetRequiresAuthentication() {
+        given()
+                .when().get("/tables")
+                .then()
+                .statusCode(401);
+    }
+
     private JsonPath getTable(String tableId) {
-        return given()
+        return givenAsAdmin()
                 .when().get("/tables/" + tableId)
                 .then()
                 .statusCode(200)
@@ -135,6 +153,6 @@ class TablesResourceTest {
     }
 
     private void deleteTable(String tableId) {
-        given().when().delete("/tables/" + tableId);
+        givenAsAdmin().when().delete("/tables/" + tableId);
     }
 }

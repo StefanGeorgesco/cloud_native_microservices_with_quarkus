@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static fr.stefangeorgesco.smartbar.backoffice.AdminRequests.givenAsAdmin;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -30,7 +31,7 @@ class ArticlesResourceTest {
     @BeforeEach
     void setUp() {
         categoryId = createCategory("drinks");
-        articleId = given()
+        articleId = givenAsAdmin()
                 .contentType("application/json")
                 .body(CHARDONNAY.formatted(categoryId))
                 .when().post("/articles")
@@ -50,7 +51,7 @@ class ArticlesResourceTest {
         deleteArticle(articleId)
                 .then()
                 .statusCode(204);
-        given()
+        givenAsAdmin()
                 .when().get("/articles/" + articleId)
                 .then()
                 .statusCode(404);
@@ -58,7 +59,7 @@ class ArticlesResourceTest {
 
     @Test
     void articlesArticleIdDeleteNotFound() {
-        given()
+        givenAsAdmin()
                 .when().delete("/articles/0")
                 .then()
                 .statusCode(404);
@@ -66,7 +67,7 @@ class ArticlesResourceTest {
 
     @Test
     void articlesArticleIdGet() {
-        JsonPath jsonPath = given()
+        JsonPath jsonPath = givenAsAdmin()
                 .when().get("/articles/" + articleId)
                 .then()
                 .statusCode(200)
@@ -80,7 +81,7 @@ class ArticlesResourceTest {
 
     @Test
     void articlesArticleIdGetNotFound() {
-        given()
+        givenAsAdmin()
                 .when().get("/articles/0")
                 .then()
                 .statusCode(404);
@@ -88,7 +89,7 @@ class ArticlesResourceTest {
 
     @Test
     void articlesArticleIdPut() {
-        given()
+        givenAsAdmin()
                 .contentType("application/json")
                 .body(MERLOT.formatted(categoryId))
                 .when().put("/articles/" + articleId)
@@ -104,7 +105,7 @@ class ArticlesResourceTest {
 
     @Test
     void articlesArticleIdPutRejectsNegativePrice() {
-        given()
+        givenAsAdmin()
                 .contentType("application/json")
                 .body(MERLOT.formatted(categoryId).replace("6.5", "-6.5"))
                 .when().put("/articles/" + articleId)
@@ -115,7 +116,7 @@ class ArticlesResourceTest {
 
     @Test
     void articlesArticleIdPutRejectsDuplicateOnInsert() {
-        given()
+        givenAsAdmin()
                 .contentType("application/json")
                 .body(CHARDONNAY.formatted(categoryId))
                 .when().put("/articles/0")
@@ -125,7 +126,7 @@ class ArticlesResourceTest {
 
     @Test
     void articlesGet() {
-        JsonPath jsonPath = given()
+        JsonPath jsonPath = givenAsAdmin()
                 .accept("application/hal+json")
                 .when().get("/articles")
                 .then()
@@ -137,7 +138,7 @@ class ArticlesResourceTest {
     @Test
     void articlesPost() {
         String createdCategoryId = createCategory("other");
-        String createdArticleId = given()
+        String createdArticleId = givenAsAdmin()
                 .contentType("application/json")
                 .body(CHARDONNAY.formatted(createdCategoryId))
                 .when().post("/articles")
@@ -156,7 +157,7 @@ class ArticlesResourceTest {
 
     @Test
     void articlesByCategoryIdGet() {
-        String secondArticleId = given()
+        String secondArticleId = givenAsAdmin()
                 .contentType("application/json")
                 .body(MERLOT.formatted(categoryId))
                 .when().post("/articles")
@@ -164,7 +165,7 @@ class ArticlesResourceTest {
                 .statusCode(201)
                 .extract().jsonPath().getString("id");
         try {
-            JsonPath jsonPath = given()
+            JsonPath jsonPath = givenAsAdmin()
                     .accept("application/hal+json")
                     .when().get("/articles?namedQuery=Article.byCategory&id=" + categoryId)
                     .then()
@@ -178,7 +179,7 @@ class ArticlesResourceTest {
 
     @Test
     void getByNameContaining() {
-        String secondArticleId = given()
+        String secondArticleId = givenAsAdmin()
                 .contentType("application/json")
                 .body(MERLOT.formatted(categoryId))
                 .when().post("/articles")
@@ -186,7 +187,7 @@ class ArticlesResourceTest {
                 .statusCode(201)
                 .extract().jsonPath().getString("id");
         try {
-            JsonPath jsonPath = given()
+            JsonPath jsonPath = givenAsAdmin()
                     .accept("application/hal+json")
                     .when().get("/articles/name?s=er")
                     .then()
@@ -198,8 +199,25 @@ class ArticlesResourceTest {
         }
     }
 
+    @Test
+    void articlesGetRequiresAdminRole() {
+        given()
+                .auth().preemptive().basic("alice", "pw")
+                .when().get("/articles")
+                .then()
+                .statusCode(403);
+    }
+
+    @Test
+    void articlesGetRequiresAuthentication() {
+        given()
+                .when().get("/articles")
+                .then()
+                .statusCode(401);
+    }
+
     private String createCategory(String name) {
-        return given()
+        return givenAsAdmin()
                 .contentType("application/json")
                 .body("{\"name\":\"%s\",\"description\":\"%s\"}".formatted(name, name))
                 .when().post("/categories")
@@ -209,11 +227,11 @@ class ArticlesResourceTest {
     }
 
     private void deleteCategory(String categoryId) {
-        given().when().delete("/categories/" + categoryId);
+        givenAsAdmin().when().delete("/categories/" + categoryId);
     }
 
     private JsonPath getArticle(String articleId) {
-        return given()
+        return givenAsAdmin()
                 .when().get("/articles/" + articleId)
                 .then()
                 .statusCode(200)
@@ -221,6 +239,6 @@ class ArticlesResourceTest {
     }
 
     private Response deleteArticle(String articleId) {
-        return given().when().delete("/articles/" + articleId);
+        return givenAsAdmin().when().delete("/articles/" + articleId);
     }
 }

@@ -6,6 +6,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static fr.stefangeorgesco.smartbar.backoffice.AdminRequests.givenAsAdmin;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -22,7 +23,7 @@ class CategoriesResourceTest {
     // in packaged mode (CategoriesResourceIT), where CDI injection is unavailable.
     @BeforeEach
     void setUp() {
-        categoryId = given()
+        categoryId = givenAsAdmin()
                 .contentType("application/json")
                 .body(DRINKS)
                 .when().post("/categories")
@@ -38,11 +39,11 @@ class CategoriesResourceTest {
 
     @Test
     void categoriesCategoryIdDelete() {
-        given()
+        givenAsAdmin()
                 .when().delete("/categories/" + categoryId)
                 .then()
                 .statusCode(204);
-        given()
+        givenAsAdmin()
                 .when().get("/categories/" + categoryId)
                 .then()
                 .statusCode(404);
@@ -50,7 +51,7 @@ class CategoriesResourceTest {
 
     @Test
     void categoriesCategoryIdDeleteNotFound() {
-        given()
+        givenAsAdmin()
                 .when().delete("/categories/0")
                 .then()
                 .statusCode(404);
@@ -58,7 +59,7 @@ class CategoriesResourceTest {
 
     @Test
     void categoriesCategoryIdGet() {
-        JsonPath jsonPath = given()
+        JsonPath jsonPath = givenAsAdmin()
                 .when().get("/categories/" + categoryId)
                 .then()
                 .statusCode(200)
@@ -70,7 +71,7 @@ class CategoriesResourceTest {
 
     @Test
     void categoriesCategoryIdGetNotFound() {
-        given()
+        givenAsAdmin()
                 .when().get("/categories/0")
                 .then()
                 .statusCode(404);
@@ -78,7 +79,7 @@ class CategoriesResourceTest {
 
     @Test
     void categoriesCategoryIdPut() {
-        given()
+        givenAsAdmin()
                 .contentType("application/json")
                 .body(FOOD)
                 .when().put("/categories/" + categoryId)
@@ -91,7 +92,7 @@ class CategoriesResourceTest {
 
     @Test
     void categoriesCategoryIdPutRejectsDuplicateOnInsert() {
-        given()
+        givenAsAdmin()
                 .contentType("application/json")
                 .body(DRINKS)
                 .when().put("/categories/0")
@@ -101,7 +102,7 @@ class CategoriesResourceTest {
 
     @Test
     void categoriesGet() {
-        JsonPath jsonPath = given()
+        JsonPath jsonPath = givenAsAdmin()
                 .when().get("/categories")
                 .then()
                 .statusCode(200)
@@ -111,7 +112,7 @@ class CategoriesResourceTest {
 
     @Test
     void categoriesPost() {
-        String createdCategoryId = given()
+        String createdCategoryId = givenAsAdmin()
                 .contentType("application/json")
                 .body(FOOD)
                 .when().post("/categories")
@@ -124,8 +125,25 @@ class CategoriesResourceTest {
         deleteCategory(createdCategoryId);
     }
 
+    @Test
+    void categoriesGetRequiresAdminRole() {
+        given()
+                .auth().preemptive().basic("alice", "pw")
+                .when().get("/categories")
+                .then()
+                .statusCode(403);
+    }
+
+    @Test
+    void categoriesGetRequiresAuthentication() {
+        given()
+                .when().get("/categories")
+                .then()
+                .statusCode(401);
+    }
+
     private JsonPath getCategory(String categoryId) {
-        return given()
+        return givenAsAdmin()
                 .when().get("/categories/" + categoryId)
                 .then()
                 .statusCode(200)
@@ -133,6 +151,6 @@ class CategoriesResourceTest {
     }
 
     private void deleteCategory(String categoryId) {
-        given().when().delete("/categories/" + categoryId);
+        givenAsAdmin().when().delete("/categories/" + categoryId);
     }
 }

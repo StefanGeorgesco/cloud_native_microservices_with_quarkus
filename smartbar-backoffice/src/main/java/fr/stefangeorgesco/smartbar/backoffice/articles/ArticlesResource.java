@@ -11,7 +11,7 @@ import jakarta.ws.rs.core.MediaType;
 
 import java.util.List;
 
-@ResourceProperties(hal = true)
+@ResourceProperties(rolesAllowed = {"admin"}, hal = true)
 @SuppressWarnings("unused")
 public interface ArticlesResource extends PanacheEntityResource<Article, Long> {
 
