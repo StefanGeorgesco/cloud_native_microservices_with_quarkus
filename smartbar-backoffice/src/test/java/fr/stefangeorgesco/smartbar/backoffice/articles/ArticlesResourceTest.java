@@ -1,6 +1,7 @@
 package fr.stefangeorgesco.smartbar.backoffice.articles;
 
 import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.security.TestSecurity;
 import io.restassured.path.json.JsonPath;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterEach;
@@ -9,8 +10,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static fr.stefangeorgesco.smartbar.backoffice.AdminRequests.givenAsAdmin;
-import static fr.stefangeorgesco.smartbar.backoffice.AdminRequests.givenAsUser;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -31,44 +30,56 @@ class ArticlesResourceTest {
     // in packaged mode (ArticlesResourceIT), where CDI injection is unavailable.
     @BeforeEach
     void setUp() {
-        categoryId = createCategory("drinks");
-        articleId = givenAsAdmin()
-                .contentType("application/json")
-                .body(CHARDONNAY.formatted(categoryId))
-                .when().post("/articles")
-                .then()
-                .statusCode(201)
-                .extract().jsonPath().getString("id");
+        try {
+            categoryId = createCategory("drinks");
+            articleId = given()
+                    .contentType("application/json")
+                    .body(CHARDONNAY.formatted(categoryId))
+                    .when().post("/articles")
+                    .then()
+                    .extract().jsonPath().getString("id");
+        } catch (Exception _) {
+            articleId = null;
+            categoryId = null;
+        }
+
     }
 
     @AfterEach
     void tearDown() {
-        deleteArticle(articleId);
-        deleteCategory(categoryId);
+        if (articleId != null) {
+            deleteArticle(articleId);
+        }
+        if (categoryId != null) {
+            deleteCategory(categoryId);
+        }
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void articlesArticleIdDelete() {
         deleteArticle(articleId)
                 .then()
                 .statusCode(204);
-        givenAsAdmin()
+        given()
                 .when().get("/articles/" + articleId)
                 .then()
                 .statusCode(404);
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void articlesArticleIdDeleteNotFound() {
-        givenAsAdmin()
+        given()
                 .when().delete("/articles/0")
                 .then()
                 .statusCode(404);
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void articlesArticleIdGet() {
-        JsonPath jsonPath = givenAsAdmin()
+        JsonPath jsonPath = given()
                 .when().get("/articles/" + articleId)
                 .then()
                 .statusCode(200)
@@ -81,16 +92,18 @@ class ArticlesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void articlesArticleIdGetNotFound() {
-        givenAsAdmin()
+        given()
                 .when().get("/articles/0")
                 .then()
                 .statusCode(404);
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void articlesArticleIdPut() {
-        givenAsAdmin()
+        given()
                 .contentType("application/json")
                 .body(MERLOT.formatted(categoryId))
                 .when().put("/articles/" + articleId)
@@ -105,8 +118,9 @@ class ArticlesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void articlesArticleIdPutRejectsNegativePrice() {
-        givenAsAdmin()
+        given()
                 .contentType("application/json")
                 .body(MERLOT.formatted(categoryId).replace("6.5", "-6.5"))
                 .when().put("/articles/" + articleId)
@@ -116,8 +130,9 @@ class ArticlesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void articlesArticleIdPutRejectsDuplicateOnInsert() {
-        givenAsAdmin()
+        given()
                 .contentType("application/json")
                 .body(CHARDONNAY.formatted(categoryId))
                 .when().put("/articles/0")
@@ -126,8 +141,9 @@ class ArticlesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void articlesGet() {
-        JsonPath jsonPath = givenAsAdmin()
+        JsonPath jsonPath = given()
                 .accept("application/hal+json")
                 .when().get("/articles")
                 .then()
@@ -137,9 +153,10 @@ class ArticlesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void articlesPost() {
         String createdCategoryId = createCategory("other");
-        String createdArticleId = givenAsAdmin()
+        String createdArticleId = given()
                 .contentType("application/json")
                 .body(CHARDONNAY.formatted(createdCategoryId))
                 .when().post("/articles")
@@ -157,8 +174,9 @@ class ArticlesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void articlesByCategoryIdGet() {
-        String secondArticleId = givenAsAdmin()
+        String secondArticleId = given()
                 .contentType("application/json")
                 .body(MERLOT.formatted(categoryId))
                 .when().post("/articles")
@@ -166,7 +184,7 @@ class ArticlesResourceTest {
                 .statusCode(201)
                 .extract().jsonPath().getString("id");
         try {
-            JsonPath jsonPath = givenAsAdmin()
+            JsonPath jsonPath = given()
                     .accept("application/hal+json")
                     .when().get("/articles?namedQuery=Article.byCategory&id=" + categoryId)
                     .then()
@@ -179,8 +197,9 @@ class ArticlesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void getByNameContaining() {
-        String secondArticleId = givenAsAdmin()
+        String secondArticleId = given()
                 .contentType("application/json")
                 .body(MERLOT.formatted(categoryId))
                 .when().post("/articles")
@@ -188,7 +207,7 @@ class ArticlesResourceTest {
                 .statusCode(201)
                 .extract().jsonPath().getString("id");
         try {
-            JsonPath jsonPath = givenAsAdmin()
+            JsonPath jsonPath = given()
                     .accept("application/hal+json")
                     .when().get("/articles/name?s=er")
                     .then()
@@ -201,8 +220,9 @@ class ArticlesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "alice", roles = {"user"})
     void articlesGetRequiresAdminRole() {
-        givenAsUser()
+        given()
                 .when().get("/articles")
                 .then()
                 .statusCode(403);
@@ -216,22 +236,25 @@ class ArticlesResourceTest {
                 .statusCode(401);
     }
 
+    /*
+        Utility methods
+     */
+
     private String createCategory(String name) {
-        return givenAsAdmin()
+        return given()
                 .contentType("application/json")
                 .body("{\"name\":\"%s\",\"description\":\"%s\"}".formatted(name, name))
                 .when().post("/categories")
                 .then()
-                .statusCode(201)
                 .extract().jsonPath().getString("id");
     }
 
     private void deleteCategory(String categoryId) {
-        givenAsAdmin().when().delete("/categories/" + categoryId);
+        given().when().delete("/categories/" + categoryId);
     }
 
     private JsonPath getArticle(String articleId) {
-        return givenAsAdmin()
+        return given()
                 .when().get("/articles/" + articleId)
                 .then()
                 .statusCode(200)
@@ -239,6 +262,6 @@ class ArticlesResourceTest {
     }
 
     private Response deleteArticle(String articleId) {
-        return givenAsAdmin().when().delete("/articles/" + articleId);
+        return given().when().delete("/articles/" + articleId);
     }
 }

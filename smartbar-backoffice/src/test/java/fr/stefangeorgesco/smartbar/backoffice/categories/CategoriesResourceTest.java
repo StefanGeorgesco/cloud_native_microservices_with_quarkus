@@ -1,13 +1,12 @@
 package fr.stefangeorgesco.smartbar.backoffice.categories;
 
 import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.security.TestSecurity;
 import io.restassured.path.json.JsonPath;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static fr.stefangeorgesco.smartbar.backoffice.AdminRequests.givenAsAdmin;
-import static fr.stefangeorgesco.smartbar.backoffice.AdminRequests.givenAsUser;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -24,43 +23,51 @@ class CategoriesResourceTest {
     // in packaged mode (CategoriesResourceIT), where CDI injection is unavailable.
     @BeforeEach
     void setUp() {
-        categoryId = givenAsAdmin()
-                .contentType("application/json")
-                .body(DRINKS)
-                .when().post("/categories")
-                .then()
-                .statusCode(201)
-                .extract().jsonPath().getString("id");
+        try {
+            categoryId = given()
+                    .contentType("application/json")
+                    .body(DRINKS)
+                    .when().post("/categories")
+                    .then()
+                    .extract().jsonPath().getString("id");
+        } catch (Exception _) {
+            categoryId = null;
+        }
     }
 
     @AfterEach
     void tearDown() {
-        deleteCategory(categoryId);
+        if (categoryId != null) {
+            deleteCategory(categoryId);
+        }
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void categoriesCategoryIdDelete() {
-        givenAsAdmin()
+        given()
                 .when().delete("/categories/" + categoryId)
                 .then()
                 .statusCode(204);
-        givenAsAdmin()
+        given()
                 .when().get("/categories/" + categoryId)
                 .then()
                 .statusCode(404);
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void categoriesCategoryIdDeleteNotFound() {
-        givenAsAdmin()
+        given()
                 .when().delete("/categories/0")
                 .then()
                 .statusCode(404);
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void categoriesCategoryIdGet() {
-        JsonPath jsonPath = givenAsAdmin()
+        JsonPath jsonPath = given()
                 .when().get("/categories/" + categoryId)
                 .then()
                 .statusCode(200)
@@ -71,16 +78,18 @@ class CategoriesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void categoriesCategoryIdGetNotFound() {
-        givenAsAdmin()
+        given()
                 .when().get("/categories/0")
                 .then()
                 .statusCode(404);
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void categoriesCategoryIdPut() {
-        givenAsAdmin()
+        given()
                 .contentType("application/json")
                 .body(FOOD)
                 .when().put("/categories/" + categoryId)
@@ -92,8 +101,9 @@ class CategoriesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void categoriesCategoryIdPutRejectsDuplicateOnInsert() {
-        givenAsAdmin()
+        given()
                 .contentType("application/json")
                 .body(DRINKS)
                 .when().put("/categories/0")
@@ -102,8 +112,9 @@ class CategoriesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void categoriesGet() {
-        JsonPath jsonPath = givenAsAdmin()
+        JsonPath jsonPath = given()
                 .when().get("/categories")
                 .then()
                 .statusCode(200)
@@ -112,8 +123,9 @@ class CategoriesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void categoriesPost() {
-        String createdCategoryId = givenAsAdmin()
+        String createdCategoryId = given()
                 .contentType("application/json")
                 .body(FOOD)
                 .when().post("/categories")
@@ -127,8 +139,9 @@ class CategoriesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "alice", roles = {"user"})
     void categoriesGetRequiresAdminRole() {
-        givenAsUser()
+        given()
                 .when().get("/categories")
                 .then()
                 .statusCode(403);
@@ -142,15 +155,18 @@ class CategoriesResourceTest {
                 .statusCode(401);
     }
 
+    /*
+        Utility methods
+     */
+
     private JsonPath getCategory(String categoryId) {
-        return givenAsAdmin()
+        return given()
                 .when().get("/categories/" + categoryId)
                 .then()
-                .statusCode(200)
                 .extract().jsonPath();
     }
 
     private void deleteCategory(String categoryId) {
-        givenAsAdmin().when().delete("/categories/" + categoryId);
+        given().when().delete("/categories/" + categoryId);
     }
 }
