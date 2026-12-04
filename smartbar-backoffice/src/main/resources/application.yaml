@@ -1,11 +1,4 @@
 quarkus:
-  http:
-    auth:
-      form:
-        enabled: true
-        login-page: ''
-        error-page: ''
-        landing-page: ''
   datasource:
     db-kind: postgresql
   hibernate-orm:

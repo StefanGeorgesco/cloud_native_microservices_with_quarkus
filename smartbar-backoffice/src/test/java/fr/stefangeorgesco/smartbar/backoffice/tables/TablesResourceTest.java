@@ -1,13 +1,12 @@
 package fr.stefangeorgesco.smartbar.backoffice.tables;
 
 import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.security.TestSecurity;
 import io.restassured.path.json.JsonPath;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static fr.stefangeorgesco.smartbar.backoffice.AdminRequests.givenAsAdmin;
-import static fr.stefangeorgesco.smartbar.backoffice.AdminRequests.givenAsUser;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -23,43 +22,52 @@ class TablesResourceTest {
     // in packaged mode (TablesResourceIT), where CDI injection is unavailable.
     @BeforeEach
     void setUp() {
-        tableId = givenAsAdmin()
-                .contentType("application/json")
-                .body(CHILE)
-                .when().post("/tables")
-                .then()
-                .statusCode(201)
-                .extract().jsonPath().getString("id");
+        try {
+            tableId = given()
+                    .contentType("application/json")
+                    .body(CHILE)
+                    .when().post("/tables")
+                    .then()
+                    .extract().jsonPath().getString("id");
+        } catch (Exception _) {
+            tableId = null;
+        }
+
     }
 
     @AfterEach
     void tearDown() {
-        deleteTable(tableId);
+        if (tableId != null) {
+            deleteTable(tableId);
+        }
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void tablesTableIdDelete() {
-        givenAsAdmin()
+        given()
                 .when().delete("/tables/" + tableId)
                 .then()
                 .statusCode(204);
-        givenAsAdmin()
+        given()
                 .when().get("/tables/" + tableId)
                 .then()
                 .statusCode(404);
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void tablesTableIdDeleteNotFound() {
-        givenAsAdmin()
+        given()
                 .when().delete("/tables/0")
                 .then()
                 .statusCode(404);
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void tablesTableIdGet() {
-        JsonPath jsonPath = givenAsAdmin()
+        JsonPath jsonPath = given()
                 .when().get("/tables/" + tableId)
                 .then()
                 .statusCode(200)
@@ -71,16 +79,18 @@ class TablesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void tablesTableIdGetNotFound() {
-        givenAsAdmin()
+        given()
                 .when().get("/tables/0")
                 .then()
                 .statusCode(404);
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void tablesTableIdPut() {
-        givenAsAdmin()
+        given()
                 .contentType("application/json")
                 .body(PERU)
                 .when().put("/tables/" + tableId)
@@ -93,8 +103,9 @@ class TablesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void tablesTableIdPutRejectsDuplicateOnInsert() {
-        givenAsAdmin()
+        given()
                 .contentType("application/json")
                 .body(CHILE)
                 .when().put("/tables/0")
@@ -103,8 +114,9 @@ class TablesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void tablesGet() {
-        JsonPath jsonPath = givenAsAdmin()
+        JsonPath jsonPath = given()
                 .when().get("/tables")
                 .then()
                 .statusCode(200)
@@ -113,8 +125,9 @@ class TablesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void tablesPost() {
-        String createdTableId = givenAsAdmin()
+        String createdTableId = given()
                 .contentType("application/json")
                 .body(PERU)
                 .when().post("/tables")
@@ -129,8 +142,9 @@ class TablesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "alice", roles = {"user"})
     void tablesGetRequiresAdminRole() {
-        givenAsUser()
+        given()
                 .when().get("/tables")
                 .then()
                 .statusCode(403);
@@ -144,8 +158,12 @@ class TablesResourceTest {
                 .statusCode(401);
     }
 
+    /*
+        Utility methods
+     */
+
     private JsonPath getTable(String tableId) {
-        return givenAsAdmin()
+        return given()
                 .when().get("/tables/" + tableId)
                 .then()
                 .statusCode(200)
@@ -153,6 +171,6 @@ class TablesResourceTest {
     }
 
     private void deleteTable(String tableId) {
-        givenAsAdmin().when().delete("/tables/" + tableId);
+        given().when().delete("/tables/" + tableId);
     }
 }

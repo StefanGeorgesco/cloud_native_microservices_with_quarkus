@@ -1,6 +1,20 @@
 # suppress inspection "UnusedProperty" for whole file
 # Base locale (dev). En test, aucune URL : Dev Services lance un conteneur Postgres dédié.
 quarkus:
+  http:
+    auth:
+      basic: true
+    #      form:
+    #        enabled: true
+    #        login-page: ''
+    #        error-page: ''
+    #        landing-page: ''
+    ssl:
+      certificate:
+        key-store-file: smartbarbo.p12
+        trust-store-file: sbotrust.p12
+      client-auth: required
+    insecure-requests: redirect
   datasource:
     devservices:
       image-name: postgres:18
