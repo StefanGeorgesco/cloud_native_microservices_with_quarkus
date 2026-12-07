@@ -1,20 +1,18 @@
 <script setup>
-import { onMounted, ref } from "vue";
-import { OAuth2Client } from "@badgateway/oauth2-client";
+import { inject, onMounted, ref } from "vue";
 import axios from "axios";
 
 const tables = ref([]);
 
 onMounted(async () => {
-  const client = new OAuth2Client({
-    server: "",
-    clientId: "...",
-  });
-
-  console.log(client);
-
+  const keyclock = inject("keyclock");
+  const token = keyclock.keycloak.token;
   await axios
-    .get("/api/tables")
+    .get("/api/tables", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
     .then((response) => {
       response.data.forEach((element) => tables.value.push(element));
     })

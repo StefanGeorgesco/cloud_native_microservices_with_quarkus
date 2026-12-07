@@ -37,10 +37,10 @@ quarkus:
   oidc:
     auth-server-url: http://localhost:7070/realms/sbo
     client-id: smartbar-backoffice
-    credentials:
-      secret: 'change-me'
-    application-type: web-app
-    token-state-manager:
-      split-tokens: true
+#    credentials:
+#      secret: 'change-me'
+    application-type: service
+#    token-state-manager:
+#      split-tokens: true
     roles:
       source: accesstoken
