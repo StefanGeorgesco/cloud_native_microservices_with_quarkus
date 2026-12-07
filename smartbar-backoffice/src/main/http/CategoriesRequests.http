@@ -1,7 +1,6 @@
 ### Create new
 POST {{url}}/categories
 Content-Type: application/json
-Authorization: Basic Ym9iOmFkbWlucHc=
 
 {
   "name": "wine",
@@ -11,7 +10,6 @@ Authorization: Basic Ym9iOmFkbWlucHc=
 ### Modify
 PUT {{url}}/categories/1
 Content-Type: application/json
-Authorization: Basic Ym9iOmFkbWlucHc=
 
 {
   "name": "wine",
@@ -20,16 +18,12 @@ Authorization: Basic Ym9iOmFkbWlucHc=
 
 ### Count
 GET {{url}}/categories/count
-Authorization: Basic Ym9iOmFkbWlucHc=
 
 ### Get all
 GET {{url}}/categories
-Authorization: Basic Ym9iOmFkbWlucHc=
 
 ### Get single
 GET {{url}}/categories/1
-Authorization: Basic Ym9iOmFkbWlucHc=
 
 ### Delete
 DELETE {{url}}/categories/1
-Authorization: Basic Ym9iOmFkbWlucHc=

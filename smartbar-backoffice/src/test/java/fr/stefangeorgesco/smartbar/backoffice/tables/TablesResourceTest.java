@@ -1,6 +1,7 @@
 package fr.stefangeorgesco.smartbar.backoffice.tables;
 
 import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.security.TestSecurity;
 import io.restassured.path.json.JsonPath;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,6 +43,7 @@ class TablesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void tablesTableIdDelete() {
         given()
                 .when().delete("/tables/" + tableId)
@@ -54,6 +56,7 @@ class TablesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void tablesTableIdDeleteNotFound() {
         given()
                 .when().delete("/tables/0")
@@ -62,6 +65,7 @@ class TablesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void tablesTableIdGet() {
         JsonPath jsonPath = given()
                 .when().get("/tables/" + tableId)
@@ -75,6 +79,7 @@ class TablesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void tablesTableIdGetNotFound() {
         given()
                 .when().get("/tables/0")
@@ -83,6 +88,7 @@ class TablesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void tablesTableIdPut() {
         given()
                 .contentType("application/json")
@@ -97,6 +103,7 @@ class TablesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void tablesTableIdPutRejectsDuplicateOnInsert() {
         given()
                 .contentType("application/json")
@@ -107,6 +114,7 @@ class TablesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void tablesGet() {
         JsonPath jsonPath = given()
                 .when().get("/tables")
@@ -117,6 +125,7 @@ class TablesResourceTest {
     }
 
     @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
     void tablesPost() {
         String createdTableId = given()
                 .contentType("application/json")

@@ -2,7 +2,7 @@
 # Port de production
 quarkus:
   http:
-    port: 7070
+    port: 6060
   # Base de production (prod)
   datasource:
     username: bob
