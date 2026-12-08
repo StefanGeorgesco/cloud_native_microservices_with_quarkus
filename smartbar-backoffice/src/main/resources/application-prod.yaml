@@ -1,8 +1,8 @@
 # suppress inspection "UnusedProperty" for whole file
 # Port de production
 quarkus:
-  http:
-    port: 6060
+  #  http:
+  #    port: 6060
   # Base de production (prod)
   datasource:
     username: bob
@@ -10,5 +10,13 @@ quarkus:
     reactive:
       url: vertx-reactive:postgresql://localhost:6000/smartbar-bo-prod
 
-# Optionnel : version de l'image utilisée par Dev Services
-# %test.quarkus.datasource.devservices.image-name=postgres:17
+  oidc:
+    auth-server-url: http://localhost:7070/realms/sbo
+    client-id: smartbar-backoffice
+    #    credentials:
+    #      secret: 'change-me'
+    application-type: service
+    #    token-state-manager:
+    #      split-tokens: true
+    roles:
+      source: accesstoken

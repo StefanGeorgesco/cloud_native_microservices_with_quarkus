@@ -1,20 +1,20 @@
 # suppress inspection "UnusedProperty" for whole file
 # Base locale (dev). En test, aucune URL : Dev Services lance un conteneur Postgres dédié.
 quarkus:
-#  http:
-#    auth:
-#      basic: false
-#          form:
-#            enabled: true
-#            login-page: ''
-#            error-page: ''
-#            landing-page: ''
-#    ssl:
-#      certificate:
-#        key-store-file: smartbarbo.p12
-#        trust-store-file: sbotrust.p12
-#      client-auth: required
-#    insecure-requests: redirect
+  #  http:
+  #    auth:
+  #      basic: false
+  #          form:
+  #            enabled: true
+  #            login-page: ''
+  #            error-page: ''
+  #            landing-page: ''
+  #    ssl:
+  #      certificate:
+  #        key-store-file: smartbarbo.p12
+  #        trust-store-file: sbotrust.p12
+  #      client-auth: required
+  #    insecure-requests: redirect
   datasource:
     devservices:
       image-name: postgres:18
@@ -24,23 +24,27 @@ quarkus:
       password: bob
       reactive:
         url: vertx-reactive:postgresql://localhost:5432/smartbar-bo-dev
-#    username: bob
-#    password: bob
-#    reactive:
-#      url: vertx-reactive:postgresql://localhost:5432/smartbar-bo-dev
+  #    username: bob
+  #    password: bob
+  #    reactive:
+  #      url: vertx-reactive:postgresql://localhost:5432/smartbar-bo-dev
 
-# Optionnel : version de l'image utilisée par Dev Services
-# quarkus:
-#   datasource:
-#     devservices:
-#       image-name: postgres:17
+  # Optionnel : version de l'image utilisée par Dev Services
+  # quarkus:
+  #   datasource:
+  #     devservices:
+  #       image-name: postgres:17
+  hibernate-orm:
+    schema-management:
+      strategy: drop-and-create
+
   oidc:
     auth-server-url: http://localhost:7070/realms/sbo
     client-id: smartbar-backoffice
-#    credentials:
-#      secret: 'change-me'
+    #    credentials:
+    #      secret: 'change-me'
     application-type: service
-#    token-state-manager:
-#      split-tokens: true
+    #    token-state-manager:
+    #      split-tokens: true
     roles:
       source: accesstoken
