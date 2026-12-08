@@ -9,7 +9,7 @@ services:
         condition: service_healthy
 
   backend:
-    image: smartbar/backoffice:1.0.0-SNAPSHOT
+    image: smartbar/backoffice-native:1.0.0-SNAPSHOT
     depends_on:
       db:
         condition: service_healthy

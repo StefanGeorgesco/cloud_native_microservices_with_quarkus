@@ -176,7 +176,7 @@
                 <version>3.8.0</version>
                 <executions>
                     <execution>
-                        <id>Create Docker image</id>
+                        <id>Create Docker native image</id>
                         <phase>install</phase>
                         <goals>
                             <goal>exec</goal>
@@ -186,9 +186,9 @@
                             <arguments>
                                 <argument>build</argument>
                                 <argument>-f</argument>
-                                <argument>src/main/docker/Dockerfile.jvm</argument>
+                                <argument>src/main/docker/Dockerfile.native</argument>
                                 <argument>-t</argument>
-                                <argument>smartbar/backoffice:${project.version}</argument>
+                                <argument>smartbar/backoffice-native:${project.version}</argument>
                                 <argument>.</argument>
                             </arguments>
                         </configuration>
