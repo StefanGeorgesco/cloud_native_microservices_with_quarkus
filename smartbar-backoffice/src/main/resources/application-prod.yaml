@@ -5,13 +5,13 @@ quarkus:
   #    port: 6060
   # Base de production (prod)
   datasource:
-    username: bob
-    password: bob
+    username: smartbarbo
+    password: smartbarbo
     reactive:
-      url: vertx-reactive:postgresql://localhost:6000/smartbar-bo-prod
+      url: vertx-reactive:postgresql://${db-host}:5432/smartbarbo
 
   oidc:
-    auth-server-url: http://localhost:7070/realms/sbo
+    auth-server-url: http://${keycloak-host}:8080/realms/sbo
     client-id: smartbar-backoffice
     #    credentials:
     #      secret: 'change-me'

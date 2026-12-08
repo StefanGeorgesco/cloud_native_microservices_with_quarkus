@@ -9,7 +9,7 @@ create table category
 );
 
 alter table category
-    owner to bob;
+    owner to smartbarbo;
 
 create table article
 (
@@ -27,7 +27,7 @@ create table article
 );
 
 alter table article
-    owner to bob;
+    owner to smartbarbo;
 
 create table sbo_table
 (
@@ -41,4 +41,4 @@ create table sbo_table
 );
 
 alter table sbo_table
-    owner to bob;
+    owner to smartbarbo;
