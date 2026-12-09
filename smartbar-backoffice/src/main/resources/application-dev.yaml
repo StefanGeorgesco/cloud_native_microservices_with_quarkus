@@ -22,12 +22,10 @@ quarkus:
       db-name: smartbar-bo-dev
       username: bob
       password: bob
-      reactive:
-        url: vertx-reactive:postgresql://localhost:5432/smartbar-bo-dev
   #    username: bob
   #    password: bob
-  #    reactive:
-  #      url: vertx-reactive:postgresql://localhost:5432/smartbar-bo-dev
+  #    jdbc:
+  #      url: jdbc:postgresql://localhost:5432/smartbar-bo-dev
 
   # Optionnel : version de l'image utilisée par Dev Services
   # quarkus:

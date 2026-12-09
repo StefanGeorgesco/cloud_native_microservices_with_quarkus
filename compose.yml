@@ -1,22 +1,25 @@
 services:
-  frontend:
+  frontend-backoffice:
     build: ./smartbar-backoffice-ui
     image: smartbar/backoffice-frontend
     ports:
       - "80:80"
     depends_on:
-      backend:
+      backend-backoffice:
         condition: service_healthy
 
-  backend:
+  backend-backoffice:
     image: smartbar/backoffice-native:1.0.0-SNAPSHOT
+    # for development purposes, expose the backend port
+    ports:
+      - "8088:8080"
     depends_on:
-      db:
+      db-backoffice:
         condition: service_healthy
       keycloak:
         condition: service_healthy
     environment:
-      db-host: db
+      db-host: db-backoffice
       keycloak-host: keycloak
       QUARKUS_OIDC_TOKEN_ISSUER: http://localhost:7070/realms/sbo
     healthcheck:
@@ -32,23 +35,24 @@ services:
       retries: 12
       start_period: 30s
 
-  db:
-    image: postgres:17
+  db-backoffice:
+    image: postgres:18
     environment:
       POSTGRES_DB: smartbarbo
       POSTGRES_USER: smartbarbo
       POSTGRES_PASSWORD: smartbarbo
+      # for development purposes (data loading), expose the database port
     ports:
       - "6000:5432"
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - db-data:/var/lib/postgresql
     healthcheck:
       test:
         [
           "CMD",
           "pg_isready",
           "-h",
-          "db",
+          "127.0.0.1",
           "-U",
           "smartbarbo",
           "-d",

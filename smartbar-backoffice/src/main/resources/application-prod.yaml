@@ -7,8 +7,8 @@ quarkus:
   datasource:
     username: smartbarbo
     password: smartbarbo
-    reactive:
-      url: vertx-reactive:postgresql://${db-host}:5432/smartbarbo
+    jdbc:
+      url: jdbc:postgresql://${db-host}:5432/smartbarbo
 
   oidc:
     auth-server-url: http://${keycloak-host}:8080/realms/sbo

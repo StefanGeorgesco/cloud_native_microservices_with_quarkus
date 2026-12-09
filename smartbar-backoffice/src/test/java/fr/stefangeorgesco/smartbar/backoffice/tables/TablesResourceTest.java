@@ -104,11 +104,22 @@ class TablesResourceTest {
 
     @Test
     @TestSecurity(user = "bob", roles = {"admin"})
-    void tablesTableIdPutRejectsDuplicateOnInsert() {
+    void tablesTableIdPutReturnsNotFoundForUnknownId() {
         given()
                 .contentType("application/json")
                 .body(CHILE)
                 .when().put("/tables/0")
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
+    void tablesPostRejectsDuplicate() {
+        given()
+                .contentType("application/json")
+                .body(CHILE)
+                .when().post("/tables")
                 .then()
                 .statusCode(409);
     }

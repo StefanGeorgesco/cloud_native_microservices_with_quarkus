@@ -102,11 +102,22 @@ class CategoriesResourceTest {
 
     @Test
     @TestSecurity(user = "bob", roles = {"admin"})
-    void categoriesCategoryIdPutRejectsDuplicateOnInsert() {
+    void categoriesCategoryIdPutReturnsNotFoundForUnknownId() {
         given()
                 .contentType("application/json")
                 .body(DRINKS)
                 .when().put("/categories/0")
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
+    void categoriesPostRejectsDuplicate() {
+        given()
+                .contentType("application/json")
+                .body(DRINKS)
+                .when().post("/categories")
                 .then()
                 .statusCode(409);
     }

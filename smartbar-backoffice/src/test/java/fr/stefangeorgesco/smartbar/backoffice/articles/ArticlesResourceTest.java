@@ -131,11 +131,22 @@ class ArticlesResourceTest {
 
     @Test
     @TestSecurity(user = "bob", roles = {"admin"})
-    void articlesArticleIdPutRejectsDuplicateOnInsert() {
+    void articlesArticleIdPutReturnsNotFoundForUnknownId() {
         given()
                 .contentType("application/json")
                 .body(CHARDONNAY.formatted(categoryId))
                 .when().put("/articles/0")
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    @TestSecurity(user = "bob", roles = {"admin"})
+    void articlesPostRejectsDuplicate() {
+        given()
+                .contentType("application/json")
+                .body(CHARDONNAY.formatted(categoryId))
+                .when().post("/articles")
                 .then()
                 .statusCode(409);
     }
