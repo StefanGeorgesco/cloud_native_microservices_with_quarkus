@@ -4,11 +4,13 @@ import fr.stefangeorgesco.smartbar.backoffice.api.model.ApiMenu;
 import io.smallrye.mutiny.Uni;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
+import org.eclipse.microprofile.faulttolerance.CircuitBreaker;
 import org.eclipse.microprofile.faulttolerance.Fallback;
 import org.eclipse.microprofile.faulttolerance.Retry;
 import org.eclipse.microprofile.faulttolerance.Timeout;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Path("/menu")
@@ -16,10 +18,10 @@ import java.util.List;
 public interface MenuApiClient {
 
     @GET
-    @Retry(maxRetries = 10)
-    // 1ms, on localhost, for demo purposes
-    @Timeout(1)
+    @Retry
+    @Timeout(100)
     @Fallback(fallbackMethod = "getFallbackMenu")
+    @CircuitBreaker(requestVolumeThreshold = 10, failureRatio = 0.4, delay = 1, delayUnit = ChronoUnit.MINUTES)
     Uni<ApiMenu> getMenu();
 
     @SuppressWarnings("unused")
