@@ -109,12 +109,15 @@
                             <generatorName>jaxrs-spec</generatorName>
                             <apiPackage>fr.stefangeorgesco.smartbar.orderclient.api</apiPackage>
                             <modelPackage>fr.stefangeorgesco.smartbar.orderclient.api.model</modelPackage>
+                            <library>quarkus</library>
                             <configOptions>
                                 <sourceFolder>src/main/java</sourceFolder>
                                 <useJakartaEe>true</useJakartaEe>
                                 <useSwaggerAnnotations>false</useSwaggerAnnotations>
                                 <openApiNullable>false</openApiNullable>
                                 <interfaceOnly>true</interfaceOnly>
+                                <supportAsync>true</supportAsync>
+                                <useMutiny>true</useMutiny>
                             </configOptions>
                         </configuration>
                     </execution>
