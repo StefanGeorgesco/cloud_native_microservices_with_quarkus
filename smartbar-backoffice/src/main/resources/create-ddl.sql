@@ -1,3 +1,9 @@
+create sequence entity_seq
+    increment by 50;
+
+alter sequence entity_seq
+    owner to smartbarbo;
+
 create table category
 (
     id          bigint       not null
