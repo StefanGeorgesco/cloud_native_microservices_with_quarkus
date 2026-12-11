@@ -1,6 +1,7 @@
 ### Create new
 POST {{url}}/articles
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "name": "Merlot",
@@ -15,6 +16,7 @@ Content-Type: application/json
 ### Modify
 PUT {{url}}/articles/51
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "name": "Merlot",
@@ -28,21 +30,27 @@ Content-Type: application/json
 
 ### Count
 GET {{url}}/articles/count
+Authorization: Bearer {{token}}
 
 ### Get all
 GET {{url}}/articles?size=2&page=1
 Accept: application/hal+json
+Authorization: Bearer {{token}}
 
 ### Get single
 GET {{url}}/articles/51
+Authorization: Bearer {{token}}
 
 ### Delete
 DELETE {{url}}/articles/51
+Authorization: Bearer {{token}}
 
 ### Get by category
 GET {{url}}/articles?namedQuery=Article.byCategory&id=1000&size=2
 Accept: application/hal+json
+Authorization: Bearer {{token}}
 
 ### Get by name
 GET {{url}}/articles/name?s=er
 Accept: application/hal+json
+Authorization: Bearer {{token}}

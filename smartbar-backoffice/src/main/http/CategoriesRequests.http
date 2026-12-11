@@ -1,6 +1,7 @@
 ### Create new
 POST {{url}}/categories
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "name": "wine",
@@ -10,6 +11,7 @@ Content-Type: application/json
 ### Modify
 PUT {{url}}/categories/1
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "name": "wine",
@@ -18,12 +20,16 @@ Content-Type: application/json
 
 ### Count
 GET {{url}}/categories/count
+Authorization: Bearer {{token}}
 
 ### Get all
 GET {{url}}/categories
+Authorization: Bearer {{token}}
 
 ### Get single
 GET {{url}}/categories/1
+Authorization: Bearer {{token}}
 
 ### Delete
 DELETE {{url}}/categories/1
+Authorization: Bearer {{token}}

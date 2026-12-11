@@ -1,6 +1,7 @@
 ### Create new
 POST {{url}}/tables
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "name": "Paris",
@@ -11,6 +12,7 @@ Content-Type: application/json
 ### Modify
 PUT {{url}}/tables/101
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "name": "Paris",
@@ -20,12 +22,16 @@ Content-Type: application/json
 
 ### Count
 GET {{url}}/tables/count
+Authorization: Bearer {{token}}
 
 ### Get all
 GET {{url}}/tables
+Authorization: Bearer {{token}}
 
 ### Get single
 GET {{url}}/tables/101
+Authorization: Bearer {{token}}
 
 ### Delete
 DELETE {{url}}/tables/101
+Authorization: Bearer {{token}}
