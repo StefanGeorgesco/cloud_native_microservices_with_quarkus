@@ -134,6 +134,7 @@
                                 <interfaceOnly>true</interfaceOnly>
                                 <supportAsync>true</supportAsync>
                                 <useMutiny>true</useMutiny>
+                                <returnResponse>true</returnResponse>
                             </configOptions>
                         </configuration>
                     </execution>

@@ -3,6 +3,5 @@ quarkus:
     redis:
       client-name: logins
       menu-cache:
-        key-type: java.lang.Long
-        value-type: fr.stefangeorgesco.smartbar.orderclient.api.model.LoginResponseBody
+        value-type: fr.stefangeorgesco.smartbar.backoffice.api.model.ApiMenu
         expire-after-write: 1m # 1 minute

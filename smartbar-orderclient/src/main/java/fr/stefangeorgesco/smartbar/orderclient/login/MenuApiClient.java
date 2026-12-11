@@ -1,6 +1,7 @@
 package fr.stefangeorgesco.smartbar.orderclient.login;
 
 import fr.stefangeorgesco.smartbar.backoffice.api.model.ApiMenu;
+import io.quarkus.cache.CacheResult;
 import io.smallrye.mutiny.Uni;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -22,6 +23,7 @@ public interface MenuApiClient {
     @Timeout(1000)
     @Fallback(fallbackMethod = "getFallbackMenu")
     @CircuitBreaker(requestVolumeThreshold = 10, failureRatio = 0.4, delay = 1, delayUnit = ChronoUnit.MINUTES)
+    @CacheResult(cacheName = "menu-cache")
     Uni<ApiMenu> getMenu();
 
     @SuppressWarnings("unused")
