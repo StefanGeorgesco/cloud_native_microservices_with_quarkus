@@ -2,8 +2,10 @@ package fr.stefangeorgesco.smartbar.orderclient.login;
 
 import fr.stefangeorgesco.smartbar.orderclient.api.LoginsApi;
 import fr.stefangeorgesco.smartbar.orderclient.api.model.LoginResponseBody;
+import io.quarkus.cache.Cache;
 import io.quarkus.cache.CacheInvalidate;
-import io.quarkus.cache.CacheResult;
+//import io.quarkus.cache.CacheResult;
+import io.quarkus.cache.CacheName;
 import io.smallrye.mutiny.Uni;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.DELETE;
@@ -14,19 +16,22 @@ public class LoginsResource implements LoginsApi {
 
     private final MenuApiClient menuApiClient;
     private final MenuMapper menuMapper;
+    private final Cache menuCache;
 
     @Inject
-    public LoginsResource(@RestClient MenuApiClient menuApiClient, MenuMapper menuMapper) {
+    public LoginsResource(@RestClient MenuApiClient menuApiClient, MenuMapper menuMapper,
+                          @CacheName("menu-cache") Cache menuCache) {
         this.menuApiClient = menuApiClient;
         this.menuMapper = menuMapper;
+        this.menuCache = menuCache;
     }
 
     @Override
     // Demo purpose only. Not a good idea to cache a whole API response.
-    @CacheResult(cacheName = "menu-cache")
+//    @CacheResult(cacheName = "menu-cache")
     public Uni<LoginResponseBody> login(Long tableId) {
-        return menuApiClient.getMenu()
-                .map(menuMapper::mapToLoginResponse);
+        return menuCache.getAsync(tableId, _ -> menuApiClient.getMenu()
+                .map(menuMapper::mapToLoginResponse));
     }
 
     // Demo purpose only.
