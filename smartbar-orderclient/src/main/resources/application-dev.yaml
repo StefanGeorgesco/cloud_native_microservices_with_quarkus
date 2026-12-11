@@ -2,3 +2,8 @@ quarkus:
   rest-client:
     fr.stefangeorgesco.smartbar.orderclient.login.MenuApiClient:
       url: "http://localhost:8088"
+
+  cache:
+    caffeine:
+      menu-cache:
+        expire-after-write: 1m # 1 minute

@@ -2,10 +2,13 @@ package fr.stefangeorgesco.smartbar.orderclient.login;
 
 import fr.stefangeorgesco.smartbar.orderclient.api.LoginsApi;
 import fr.stefangeorgesco.smartbar.orderclient.api.model.LoginResponseBody;
+import io.quarkus.cache.CacheInvalidate;
 import io.quarkus.cache.CacheResult;
 import io.smallrye.mutiny.Uni;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.DELETE;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
+import org.jboss.resteasy.reactive.ResponseStatus;
 
 public class LoginsResource implements LoginsApi {
 
@@ -24,5 +27,14 @@ public class LoginsResource implements LoginsApi {
     public Uni<LoginResponseBody> login(Long tableId) {
         return menuApiClient.getMenu()
                 .map(menuMapper::mapToLoginResponse);
+    }
+
+    // Demo purpose only.
+    @DELETE
+    @ResponseStatus(200)
+    @CacheInvalidate(cacheName = "menu-cache")
+    public void invalidateCacheByKey(@SuppressWarnings("unused") Long tableId) {
+        // This method is intentionally left empty.
+        // The @CacheInvalidate annotation will handle the cache invalidation based on the provided tableId.
     }
 }

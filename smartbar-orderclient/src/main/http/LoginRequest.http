@@ -1,2 +1,5 @@
 ### Login
 POST {{url}}/logins/3000
+
+### Invalidate cache
+DELETE {{url}}/logins/3000
