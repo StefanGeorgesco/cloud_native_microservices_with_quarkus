@@ -2,3 +2,6 @@ quarkus:
   rest-client:
     fr.stefangeorgesco.smartbar.orderclient.login.MenuApiClient:
       url: "http://localhost:8088"
+  redis:
+    logins:
+      hosts: redis://${redis_username}:${redis_password}@${redis_host}:${redis_port}/${redis_database}

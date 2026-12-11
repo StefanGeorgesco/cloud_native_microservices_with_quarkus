@@ -1,0 +1,8 @@
+quarkus:
+  cache:
+    redis:
+      client-name: logins
+      menu-cache:
+        key-type: java.lang.Long
+        value-type: fr.stefangeorgesco.smartbar.orderclient.api.model.LoginResponseBody
+        expire-after-write: 1m # 1 minute
