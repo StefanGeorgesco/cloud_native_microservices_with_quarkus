@@ -18,8 +18,8 @@ import java.util.List;
 public interface MenuApiClient {
 
     @GET
-    @Retry
-    @Timeout(100)
+    @Retry(delay = 500)
+    @Timeout(1000)
     @Fallback(fallbackMethod = "getFallbackMenu")
     @CircuitBreaker(requestVolumeThreshold = 10, failureRatio = 0.4, delay = 1, delayUnit = ChronoUnit.MINUTES)
     Uni<ApiMenu> getMenu();
