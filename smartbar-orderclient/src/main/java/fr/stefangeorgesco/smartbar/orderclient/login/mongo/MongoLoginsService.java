@@ -4,14 +4,14 @@ import fr.stefangeorgesco.smartbar.orderclient.login.LoginService;
 import io.quarkus.mongodb.reactive.ReactiveMongoClient;
 import io.quarkus.mongodb.reactive.ReactiveMongoCollection;
 import io.smallrye.mutiny.Uni;
-import jakarta.enterprise.context.ApplicationScoped;
+//import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import org.bson.Document;
 
 import java.time.Instant;
 import java.util.UUID;
 
-@ApplicationScoped
+//@ApplicationScoped
 public class MongoLoginsService implements LoginService {
 
     private final ReactiveMongoClient mongoClient;
