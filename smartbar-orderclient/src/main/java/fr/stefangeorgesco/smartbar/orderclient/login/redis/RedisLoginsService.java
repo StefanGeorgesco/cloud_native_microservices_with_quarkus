@@ -1,11 +1,12 @@
-package fr.stefangeorgesco.smartbar.orderclient.login;
+package fr.stefangeorgesco.smartbar.orderclient.login.redis;
 
+import fr.stefangeorgesco.smartbar.orderclient.login.LoginService;
 import io.quarkus.redis.client.RedisClientName;
 import io.quarkus.redis.datasource.ReactiveRedisDataSource;
 import io.quarkus.redis.datasource.keys.ReactiveKeyCommands;
 import io.quarkus.redis.datasource.value.ReactiveValueCommands;
 import io.smallrye.mutiny.Uni;
-import jakarta.enterprise.context.ApplicationScoped;
+//import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
 import java.util.UUID;
@@ -14,7 +15,7 @@ import java.util.UUID;
 //    https://github.com/Ansics24/quarkus-by-example/blob/main/smartbar-orderclient/src/main/java/de/schulte/smartbar/orderclient/login/redis/RedisLoginService.java
 //    The low-level API is more flexible, but the Quarkus Redis extension provides a higher-level API that is easier to use and more type-safe.
 
-@ApplicationScoped
+//@ApplicationScoped
 public class RedisLoginsService implements LoginService {
 
     private final ReactiveKeyCommands<Long> keys;

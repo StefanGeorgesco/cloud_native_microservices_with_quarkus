@@ -4,3 +4,10 @@ services:
     container_name: redis
     ports:
       - "5200:6379"
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - ./src/test/resources/scripts:/docker-entrypoint-initdb.d:ro
