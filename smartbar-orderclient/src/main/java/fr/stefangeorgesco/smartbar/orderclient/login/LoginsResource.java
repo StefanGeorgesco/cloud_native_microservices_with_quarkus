@@ -13,7 +13,7 @@ public class LoginsResource implements LoginsApi {
     private final MenuMapper menuMapper;
 
     @Inject
-    public LoginsResource(LoginService loginService, @RestClient MenuApiClient menuApiClient, MenuMapper menuMapper) {
+    public LoginsResource(@RestClient MenuApiClient menuApiClient, MenuMapper menuMapper, LoginService loginService) {
         this.loginService = loginService;
         this.menuApiClient = menuApiClient;
         this.menuMapper = menuMapper;
@@ -26,7 +26,7 @@ public class LoginsResource implements LoginsApi {
                         .onItem()
                         .invoke(loginResponse::setLoginToken)
                         .replaceWith(Response.ok(loginResponse).build()));
-        return loginService.hasLogin(tableId)
+        return loginService.hasLoginByTableId(tableId)
                 .flatMap(hasLogin ->
                         Boolean.TRUE.equals(hasLogin) ? getTableAlreadyLoggedIn() : loginResponseBodyUni);
     }

@@ -6,5 +6,7 @@ public interface LoginService {
 
     Uni<String> createNewLogin(final Long tableId);
 
-    Uni<Boolean> hasLogin(final Long tableId);
+    Uni<Boolean> hasLoginByTableId(final Long tableId);
+
+    Uni<Long> getTableIdByToken(final String loginToken);
 }

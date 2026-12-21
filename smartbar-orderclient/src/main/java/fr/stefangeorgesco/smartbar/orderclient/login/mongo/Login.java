@@ -1,16 +1,16 @@
 package fr.stefangeorgesco.smartbar.orderclient.login.mongo;
 
 import io.quarkus.mongodb.panache.common.MongoEntity;
-import io.quarkus.mongodb.panache.reactive.ReactivePanacheMongoEntity;
 
 import java.time.Instant;
 
-@MongoEntity(database = "logins", collection = "logins-timed")
-public class Login extends ReactivePanacheMongoEntity {
+@SuppressWarnings("unused")
+@MongoEntity(database = "smartbar-oc", collection = "logins-timed")
+public class Login {
 
-    public Long tableId;
-    public String token;
-    public Instant expiresAt;
+    private Long tableId;
+    private String token;
+    private Instant expiresAt;
 
     public Login() {
     }
@@ -19,5 +19,29 @@ public class Login extends ReactivePanacheMongoEntity {
         this.tableId = tableId;
         this.token = token;
         this.expiresAt = expiresAt;
+    }
+
+    public Long getTableId() {
+        return tableId;
+    }
+
+    public void setTableId(Long tableId) {
+        this.tableId = tableId;
+    }
+
+    public Instant getExpiresAt() {
+        return expiresAt;
+    }
+
+    public void setExpiresAt(Instant expiresAt) {
+        this.expiresAt = expiresAt;
+    }
+
+    public String getToken() {
+        return token;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
     }
 }
