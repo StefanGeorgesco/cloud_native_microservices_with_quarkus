@@ -1,0 +1,23 @@
+### Place an order
+POST {{url}}/orders/0dbd8a71-0d98-4ad0-8cb2-408261f0d3c5
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "articleId": 2001,
+      "quantity": 1,
+      "price": 3.50
+    },
+    {
+      "articleId": 2005,
+      "quantity": 2,
+      "price": 4.0
+    },
+    {
+      "articleId": 2009,
+      "quantity": 3,
+      "price": 2.00
+    }
+  ]
+}

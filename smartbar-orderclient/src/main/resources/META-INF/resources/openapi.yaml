@@ -186,9 +186,13 @@ components:
       type: object
       properties:
         articleId:
-          type: string
+          $ref: "#/components/schemas/id"
         quantity:
           type: integer
+          format: int32
+        price:
+          type: number
+          format: bigdecimal
     GetOrderItem:
       type: object
       properties:
@@ -198,7 +202,7 @@ components:
           type: integer
         price:
           type: number
-          format: double
+          format: bigdecimal
     GetOrderDetailsResponse:
       type: object
       properties:

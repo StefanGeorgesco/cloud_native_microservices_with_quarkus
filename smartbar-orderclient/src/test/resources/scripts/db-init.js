@@ -1,7 +1,7 @@
 // create db
-db = db.getSiblingDB("logins");
+db = db.getSiblingDB("smartbar-oc");
 
-// create collection
+// create collections
 db.createCollection("logins-timed",
     {
         "timeseries": {
@@ -9,3 +9,5 @@ db.createCollection("logins-timed",
         },
         expireAfterSeconds: 10
     });
+
+db.createCollection("orders");
